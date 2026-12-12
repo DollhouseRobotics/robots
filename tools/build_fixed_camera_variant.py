@@ -40,7 +40,7 @@ def build(hardware: Path) -> None:
     ET.SubElement(asset, "mesh", name=name, file=file, scale="0.001 0.001 0.001")
 
   torso = root.find(".//body[@name='torso_link']")
-  for selector in ("geom[@name='head_collision']", "body[@name='head_pan_link']",
+  for selector in ("body[@name='head_pan_link']",
                    "body[@name='fisheye_front']", "body[@name='fisheye_back']"):
     torso.remove(torso.find(selector))
 
@@ -98,6 +98,12 @@ def build(hardware: Path) -> None:
   for actuator in list(actuators):
     if actuator.get("joint") in ("head_pan_joint", "head_tilt_joint"):
       actuators.remove(actuator)
+  contact = root.find("contact")
+  if contact is not None:
+    removed_bodies = {"head_pan_link", "head_tilt_link"}
+    for exclude in list(contact.findall("exclude")):
+      if exclude.get("body1") in removed_bodies or exclude.get("body2") in removed_bodies:
+        contact.remove(exclude)
   ET.indent(root, space="  ")
   ET.ElementTree(root).write(PACKAGE / f"{ROBOT_ID}.xml", encoding="unicode")
 

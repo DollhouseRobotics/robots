@@ -12,10 +12,17 @@ This repository exposes these Dollhouse G1 variants:
 | `dollhouse_g1_27dof_with_camera_mount` | 25 | 0 | 25 |
 
 `g1_body25_head2` shows the perforated mask head v1, without its neck connector,
-on `head_tilt_link`, so it follows pan and tilt. It sits 40 mm behind the camera
+on `head_tilt_link`, so both its visual mesh and convex-hull head contact
+(`head_mesh_collision`) follow pan and tilt. It sits 40 mm behind the camera
 mount's nominal registration, which puts the tilt axis about a third of the way
-back on the head's base. It is visual only: it has no mass, and head contact still
-uses the torso's `head_collision` capsule.
+back on the head's base. Link masses and inertias remain unchanged (explicit
+`<inertial>` tags govern dynamics).
+
+All Dollhouse G1 variants use convex-hull collision meshes (`maxhullvert="64"`)
+on the pelvis, torso, hips, thighs, knees/shins, forearms, and full wrist+hand
+links (plus the articulated `mask_head` on `head_tilt_link` for the pan/tilt
+variants), while preserving upper-arm capsules, shoe-compatible 7-capsule feet,
+and explicit 2-hop contact exclusions between adjacent hull housings.
 
 All variants use the same passive joint defaults: armature `0.01`, damping
 `0.05`, and friction loss `0.2`. The MJCF files contain no floor, gravity,
@@ -61,7 +68,7 @@ this package.
 ## Dollhouse G1 27 DOF with camera mount
 
 `dollhouse_g1_27dof_with_camera_mount` keeps the body25 torso, limbs and actuator order,
-removes the pan/tilt mechanism and head collision capsule, and adds the hardware
+removes the pan/tilt mechanism and articulated head collision mesh, and adds the hardware
 repository's v4 printed mount and two covers. Existing variants and aliases do
 not change. Its retarget config has no head joints or human neck IK target.
 
